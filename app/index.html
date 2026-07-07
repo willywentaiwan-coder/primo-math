@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>幼稚園數學王</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="game-panel" aria-labelledby="app-title">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">幼稚園數學王</p>
+            <h1 id="app-title">今天也來收集皇冠星星</h1>
+          </div>
+          <div class="scoreboard" aria-label="目前分數">
+            <span class="score-label">星星</span>
+            <span class="score-value" id="score">0</span>
+          </div>
+        </header>
+
+        <section class="status-row" aria-label="遊戲狀態">
+          <div class="status-pill">
+            <span>進度</span>
+            <strong id="progress-text">0 / 10</strong>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <span id="progress-bar"></span>
+          </div>
+          <div class="status-pill">
+            <span>連續</span>
+            <strong id="streak">0</strong>
+          </div>
+        </section>
+
+        <nav class="mode-tabs" aria-label="遊戲模式">
+          <button class="mode-tab active" type="button" data-mode="counting" aria-pressed="true">數數</button>
+          <button class="mode-tab" type="button" data-mode="addition" aria-pressed="false">加法</button>
+          <button class="mode-tab" type="button" data-mode="subtraction" aria-pressed="false">減法</button>
+          <button class="mode-tab" type="button" data-mode="shapes" aria-pressed="false">形狀</button>
+        </nav>
+
+        <section class="difficulty-tabs" aria-label="難度">
+          <button class="difficulty-tab active" type="button" data-difficulty="easy" aria-pressed="true">小班</button>
+          <button class="difficulty-tab" type="button" data-difficulty="medium" aria-pressed="false">中班</button>
+          <button class="difficulty-tab" type="button" data-difficulty="hard" aria-pressed="false">大班</button>
+        </section>
+
+        <section class="question-zone" aria-live="polite">
+          <div class="mascot-card">
+            <svg class="mascot" viewBox="0 0 180 180" role="img" aria-label="戴皇冠的小朋友">
+              <path class="crown" d="M50 54 68 24l22 28 22-28 18 30-10 24H60z" />
+              <circle class="face" cx="90" cy="100" r="54" />
+              <circle class="cheek" cx="56" cy="110" r="10" />
+              <circle class="cheek" cx="124" cy="110" r="10" />
+              <circle class="eye" cx="72" cy="92" r="7" />
+              <circle class="eye" cx="108" cy="92" r="7" />
+              <path class="smile" d="M70 116c10 14 30 14 40 0" />
+            </svg>
+          </div>
+
+          <div class="challenge">
+            <p class="level-label" id="level-label">第 1 題</p>
+            <h2 id="question">有幾顆草莓？</h2>
+            <div class="visual-board" id="visual-board" aria-label="題目圖案"></div>
+          </div>
+        </section>
+
+        <section class="answer-zone">
+          <div class="answers" id="answers" aria-label="答案選項"></div>
+          <p class="feedback" id="feedback">選一個答案開始吧</p>
+        </section>
+
+        <footer class="actions">
+          <button class="icon-button" type="button" id="sound-toggle" aria-label="切換聲音" title="切換聲音">
+            <span aria-hidden="true">♪</span>
+          </button>
+          <button class="primary-action" type="button" id="next-button">下一題</button>
+          <button class="icon-button" type="button" id="reset-button" aria-label="重新開始" title="重新開始">
+            <span aria-hidden="true">↻</span>
+          </button>
+        </footer>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
