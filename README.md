@@ -19,8 +19,14 @@
 
 直接用瀏覽器打開 `app/index.html` 就可以遊玩。
 
+GitHub Pages 開啟後，外部網頁入口會是：
+
+- `https://willywentaiwan-coder.github.io/primo-math/`
+- `https://willywentaiwan-coder.github.io/primo-math/app/`
+
 ## 專案檔案
 
+- `index.html`：GitHub Pages 根目錄入口，會導向遊戲
 - `app/index.html`：頁面結構
 - `app/styles.css`：遊戲視覺與響應式排版
 - `app/script.js`：題目產生、答題、分數與模式切換
