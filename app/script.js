@@ -5,16 +5,22 @@ const difficulties = {
     count: [1, 6],
     add: [1, 4],
     subtract: [1, 6],
+    groupSizes: [3, 4],
+    groups: [2, 3],
   },
   medium: {
     count: [2, 9],
     add: [1, 6],
     subtract: [3, 10],
+    groupSizes: [5, 6],
+    groups: [2, 3],
   },
   hard: {
     count: [4, 12],
     add: [2, 8],
     subtract: [5, 14],
+    groupSizes: [6],
+    groups: [2, 4],
   },
 };
 
@@ -57,6 +63,21 @@ const modes = {
         answer,
         visual: { type: "equation", left, operator: "-", right },
         choices: makeNumberChoices(answer, 0, Math.max(6, answer + 4)),
+      };
+    },
+  },
+  groups: {
+    makeQuestion() {
+      const difficulty = difficulties[state.difficulty];
+      const groupSize = sample(difficulty.groupSizes);
+      const [minGroups, maxGroups] = difficulty.groups;
+      const groupCount = randomInt(minGroups, maxGroups);
+      const answer = groupSize * groupCount;
+      return {
+        prompt: `每 ${groupSize} 個一籃，畫 ${groupCount} 籃，共幾個圈圈？`,
+        answer,
+        visual: { type: "groups", groupSize, groupCount, drawn: 0 },
+        choices: makeNumberChoices(answer, Math.max(1, answer - groupSize), answer + groupSize),
       };
     },
   },
@@ -200,6 +221,7 @@ function nextQuestion() {
 
 function renderVisual(visual) {
   boardEl.innerHTML = "";
+  boardEl.className = "visual-board";
   if (visual.type === "items") {
     for (let index = 0; index < visual.count; index += 1) {
       boardEl.insertAdjacentHTML("beforeend", itemSvg(visual.item));
@@ -221,6 +243,56 @@ function renderVisual(visual) {
   if (visual.type === "shape") {
     boardEl.innerHTML = shapeSvg(visual.shape);
   }
+
+  if (visual.type === "groups") {
+    renderGroupDrawing(visual);
+  }
+}
+
+function renderGroupDrawing(visual) {
+  boardEl.className = "visual-board group-board";
+  const total = visual.groupSize * visual.groupCount;
+  boardEl.innerHTML = `
+    <div class="group-helper">
+      <span>已畫</span>
+      <strong id="draw-count">0 / ${total}</strong>
+    </div>
+    <div class="circle-group-grid" aria-label="圈圈籃子"></div>
+  `;
+
+  const grid = boardEl.querySelector(".circle-group-grid");
+  for (let groupIndex = 0; groupIndex < visual.groupCount; groupIndex += 1) {
+    const basket = document.createElement("section");
+    basket.className = "basket";
+    basket.setAttribute("aria-label", `第 ${groupIndex + 1} 籃`);
+    basket.innerHTML = `<p class="basket-label">第 ${groupIndex + 1} 籃</p>`;
+
+    const slots = document.createElement("div");
+    slots.className = "circle-slots";
+    for (let slotIndex = 0; slotIndex < visual.groupSize; slotIndex += 1) {
+      const slot = document.createElement("button");
+      slot.type = "button";
+      slot.className = "circle-slot";
+      slot.setAttribute("aria-label", `畫第 ${groupIndex + 1} 籃第 ${slotIndex + 1} 個圈圈`);
+      slot.addEventListener("click", () => drawCircle(slot, total));
+      slots.append(slot);
+    }
+
+    basket.append(slots);
+    grid.append(basket);
+  }
+}
+
+function drawCircle(slot, total) {
+  if (slot.classList.contains("filled") || state.answered || state.completed) return;
+  slot.classList.add("filled");
+  slot.textContent = "○";
+  state.current.visual.drawn += 1;
+  boardEl.querySelector("#draw-count").textContent = `${state.current.visual.drawn} / ${total}`;
+  feedbackEl.className = "feedback";
+  feedbackEl.textContent =
+    state.current.visual.drawn === total ? "圈圈畫好了，選總數吧" : "很好，繼續把圈圈畫滿";
+  playTone(520, 0.06);
 }
 
 function renderAnswers(choices) {
@@ -237,6 +309,12 @@ function renderAnswers(choices) {
 
 function checkAnswer(button, choice) {
   if (state.answered || state.completed) return;
+  if (state.current.visual.type === "groups" && state.current.visual.drawn < state.current.answer) {
+    feedbackEl.className = "feedback try";
+    feedbackEl.textContent = "先把每一籃的圈圈畫滿，再選答案";
+    playTone(220, 0.1);
+    return;
+  }
   state.answered = true;
 
   const correct = choice === state.current.answer;
